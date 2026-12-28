@@ -1,0 +1,11 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+    steps:
+      - run: echo "Deploying with key fingerprint $(printf %s "$DEPLOY_KEY" | sha256sum | cut -c1-16)"
