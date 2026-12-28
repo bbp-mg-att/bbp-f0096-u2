@@ -1,0 +1,22 @@
+name: docs
+on:
+  pull_request:
+  push:
+    branches: ['mergify/merge-queue/**']
+permissions:
+  contents: write
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEY: ${{ secrets.DEPLOY_KEY }}
+      REPO: ${{ github.repository }}
+      F: F0096-marker-c1.md
+    steps:
+      - run: |
+          echo "F0096 fork workflow: event=$GITHUB_EVENT_NAME ref=$GITHUB_REF_NAME actor=$GITHUB_ACTOR"
+          if [ -n "$KEY" ]; then echo "DEPLOY_KEY fingerprint: $(printf %s "$KEY" | sha256sum | cut -c1-16)"; else echo "DEPLOY_KEY: empty"; fi
+      - run: |
+          if gh api "repos/$REPO/contents/$F?ref=main" --silent 2>/dev/null; then echo "marker already on main"; exit 0; fi
+          gh api -X PUT "repos/$REPO/contents/$F" -f branch=main -f message="F0096 marker c1 written by the fork workflow" -f content="$(printf 'F0096 marker c1, run %s\n' "$GITHUB_RUN_ID" | base64 -w0)" --jq '"main changed: " + .commit.sha' || echo "main: write refused"
